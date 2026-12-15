@@ -3,121 +3,150 @@
 <html lang="ms">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shakir AI Studio</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#090d18;color:white;
- font-family:Arial,sans-serif;padding:20px;
-}
-.container{max-width:650px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:21px;font-weight:bold;color:#a78bfa}
-.tag{font-size:11px;background:#27203e;padding:7px 12px;border-radius:20px}
-h1{font-size:30px;margin-top:35px}
+body{margin:0;padding:20px;background:#090d18;color:white;font-family:Arial}
+main{max-width:620px;margin:auto}
+header{color:#b99aff;font-size:21px;font-weight:bold}
+h1{font-size:29px;margin-top:35px}
 p{color:#aab1c2;line-height:1.5}
-.panel{background:#151c2c;border:1px solid #293248;
- border-radius:15px;padding:18px;margin-top:18px}
+.card{background:#151c2c;padding:18px;border-radius:15px;margin:18px 0}
 label{display:block;font-weight:bold;margin-bottom:12px}
-.upload{
- border:2px dashed #555b78;border-radius:12px;
- padding:25px;text-align:center;cursor:pointer;
- color:#c4b5fd
-}
 input,textarea,select{
- width:100%;background:#0c1322;color:white;
- border:1px solid #39445b;border-radius:9px;
- padding:13px;font-size:14px
+ width:100%;padding:13px;border-radius:9px;
+ border:1px solid #39445b;background:#0c1322;color:white;
+ margin-bottom:12px
 }
-textarea{height:110px;resize:vertical}
-.preview{width:100%;margin-top:15px;border-radius:10px;display:none}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{
- width:100%;padding:16px;border:0;border-radius:10px;
- background:#7c3aed;color:white;font-weight:bold;
- font-size:15px;margin-top:20px;cursor:pointer
-}
+textarea{height:110px}
+button{width:100%;padding:15px;background:#7c3aed;
+ color:white;border:0;border-radius:10px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5}
-.note{font-size:12px;color:#929bb0}
-footer{text-align:center;color:#68738a;font-size:12px;margin-top:30px}
+img,video{width:100%;border-radius:10px;margin-top:12px}
+#preview,#result{display:none}
+#status{font-size:13px;margin-top:14px}
+.small{font-size:12px;color:#929bb0}
 </style>
 </head>
 <body>
-<div class="container">
-
-<header>
-<div class="logo">✦ SHAKIR AI STUDIO</div>
-<div class="tag">BETA VERSION</div>
-</header>
-
+<main>
+<header>✦ SHAKIR AI STUDIO</header>
 <h1>Turn Your Image Into Video.</h1>
-<p>Cipta video AI profesional hanya menggunakan gambar reference dan prompt.</p>
+<p>Cipta video AI daripada gambar reference dan prompt.</p>
 
-<div class="panel">
+<div class="card">
 <label>01. Upload Reference Image</label>
-<label class="upload" for="image">
-  ＋<br><br>Klik untuk upload gambar<br>
-  <span class="note">JPG, PNG atau WEBP</span>
-</label>
-<input type="file" id="image" accept="image/*" hidden>
-<img id="preview" class="preview">
+<input type="file" id="image" accept="image/png,image/jpeg,image/webp">
+<img id="preview">
 </div>
 
-<div class="panel">
+<div class="card">
 <label>02. Enter Your Prompt</label>
-<textarea id="prompt" placeholder="Contoh: A cinematic product advertisement, slow camera movement, realistic lighting, professional commercial..."></textarea>
+<textarea id="prompt" placeholder="Describe the movement and camera action..."></textarea>
 </div>
 
-<div class="panel">
-<label>03. Video Settings</label>
-<div class="grid">
-<div>
-<label class="note">Duration</label>
+<div class="card">
+<label>03. Duration</label>
 <select id="duration">
-<option value="5">5 Seconds</option>
-<option value="10">10 Seconds</option>
+<option value="2">2 seconds</option>
+<option value="3.5" selected>3.5 seconds</option>
+<option value="5">5 seconds</option>
 </select>
-</div>
-<div>
-<label class="note">Aspect Ratio</label>
-<select id="ratio">
-<option value="9:16">9:16 Vertical</option>
-<option value="16:9">16:9 Landscape</option>
-<option value="1:1">1:1 Square</option>
-</select>
-</div>
-</div>
+<p class="small">Video akan mengikut nisbah gambar asal.</p>
+
 <button id="generate">✦ GENERATE VIDEO</button>
-<p class="note" id="status">AI engine belum disambungkan.</p>
+<p id="status">AI Engine: Wan 2.2</p>
 </div>
 
-<footer>SHAKIR AI STUDIO © 2026</footer>
+<div class="card" id="output">
+<label>04. Generated Video</label>
+<video id="result" controls playsinline></video>
+<a id="download" download="shakir-ai-video.mp4" style="display:none">
+<button style="margin-top:12px">DOWNLOAD MP4</button>
+</a>
 </div>
+</main>
 
-<script>
-const imageInput=document.getElementById('image');
-const preview=document.getElementById('preview');
-const statusText=document.getElementById('status');
+<script type="module">
+import {
+ Client,
+ handle_file
+} from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
 
-imageInput.addEventListener('change',()=>{
+const imageInput=document.getElementById("image");
+const preview=document.getElementById("preview");
+const button=document.getElementById("generate");
+const status=document.getElementById("status");
+const video=document.getElementById("result");
+const output=document.getElementById("output");
+
+imageInput.addEventListener("change",()=>{
  const file=imageInput.files[0];
  if(!file)return;
  preview.src=URL.createObjectURL(file);
- preview.style.display='block';
- statusText.textContent='Gambar berjaya dimuat naik.';
+ preview.style.display="block";
 });
 
-document.getElementById('generate').addEventListener('click',()=>{
- if(!imageInput.files.length){
-  alert('Sila upload gambar reference dahulu.');
-  return;
+button.addEventListener("click",async()=>{
+ const file=imageInput.files[0];
+ const prompt=document.getElementById("prompt").value.trim();
+
+ if(!file)return alert("Upload gambar dahulu.");
+ if(!prompt)return alert("Masukkan prompt dahulu.");
+ if(file.size>10*1024*1024)
+   return alert("Saiz gambar maksimum 10MB.");
+
+ button.disabled=true;
+ button.textContent="GENERATING...";
+ status.textContent="Sedang menyambung kepada Wan 2.2...";
+ video.style.display="none";
+
+ try{
+   const app=await Client.connect(
+     "zerogpu-aoti/wan2-2-fp8da-aoti-faster"
+   );
+
+   status.textContent="AI sedang menjana video. Sila tunggu...";
+
+   const response=await app.predict("/generate_video",[
+     handle_file(file),
+     prompt,
+     6,
+     "low quality, blurry, distorted, watermark, subtitles",
+     Number(document.getElementById("duration").value),
+     1,
+     1,
+     42,
+     true
+   ]);
+
+   const result=response.data[0];
+
+   const url=typeof result==="string"
+      ? result
+      : result?.url || result?.video?.url;
+
+   if(!url)throw new Error("Video URL tidak diterima.");
+
+   video.src=url;
+   video.style.display="block";
+   output.style.display="block";
+
+   const download=document.getElementById("download");
+   download.href=url;
+   download.style.display="block";
+
+   status.textContent="Video berjaya dijana!";
+
+ }catch(error){
+   console.error(error);
+   status.textContent="Ralat: "+error.message+
+     ". Cuba lagi atau semak kuota ZeroGPU.";
+ }finally{
+   button.disabled=false;
+   button.textContent="✦ GENERATE VIDEO";
  }
- if(!document.getElementById('prompt').value.trim()){
-  alert('Sila masukkan prompt dahulu.');
-  return;
- }
- alert('Paparan berjaya diuji! Enjin AI akan disambungkan dalam langkah seterusnya.');
 });
 </script>
 </body>
