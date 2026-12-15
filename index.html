@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shakir AI Studio</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090d18;color:white;
+ font-family:Arial,sans-serif;padding:20px;
+}
+.container{max-width:650px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:21px;font-weight:bold;color:#a78bfa}
+.tag{font-size:11px;background:#27203e;padding:7px 12px;border-radius:20px}
+h1{font-size:30px;margin-top:35px}
+p{color:#aab1c2;line-height:1.5}
+.panel{background:#151c2c;border:1px solid #293248;
+ border-radius:15px;padding:18px;margin-top:18px}
+label{display:block;font-weight:bold;margin-bottom:12px}
+.upload{
+ border:2px dashed #555b78;border-radius:12px;
+ padding:25px;text-align:center;cursor:pointer;
+ color:#c4b5fd
+}
+input,textarea,select{
+ width:100%;background:#0c1322;color:white;
+ border:1px solid #39445b;border-radius:9px;
+ padding:13px;font-size:14px
+}
+textarea{height:110px;resize:vertical}
+.preview{width:100%;margin-top:15px;border-radius:10px;display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{
+ width:100%;padding:16px;border:0;border-radius:10px;
+ background:#7c3aed;color:white;font-weight:bold;
+ font-size:15px;margin-top:20px;cursor:pointer
+}
+button:disabled{opacity:.5}
+.note{font-size:12px;color:#929bb0}
+footer{text-align:center;color:#68738a;font-size:12px;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+<div class="logo">✦ SHAKIR AI STUDIO</div>
+<div class="tag">BETA VERSION</div>
+</header>
+
+<h1>Turn Your Image Into Video.</h1>
+<p>Cipta video AI profesional hanya menggunakan gambar reference dan prompt.</p>
+
+<div class="panel">
+<label>01. Upload Reference Image</label>
+<label class="upload" for="image">
+  ＋<br><br>Klik untuk upload gambar<br>
+  <span class="note">JPG, PNG atau WEBP</span>
+</label>
+<input type="file" id="image" accept="image/*" hidden>
+<img id="preview" class="preview">
+</div>
+
+<div class="panel">
+<label>02. Enter Your Prompt</label>
+<textarea id="prompt" placeholder="Contoh: A cinematic product advertisement, slow camera movement, realistic lighting, professional commercial..."></textarea>
+</div>
+
+<div class="panel">
+<label>03. Video Settings</label>
+<div class="grid">
+<div>
+<label class="note">Duration</label>
+<select id="duration">
+<option value="5">5 Seconds</option>
+<option value="10">10 Seconds</option>
+</select>
+</div>
+<div>
+<label class="note">Aspect Ratio</label>
+<select id="ratio">
+<option value="9:16">9:16 Vertical</option>
+<option value="16:9">16:9 Landscape</option>
+<option value="1:1">1:1 Square</option>
+</select>
+</div>
+</div>
+<button id="generate">✦ GENERATE VIDEO</button>
+<p class="note" id="status">AI engine belum disambungkan.</p>
+</div>
+
+<footer>SHAKIR AI STUDIO © 2026</footer>
+</div>
+
+<script>
+const imageInput=document.getElementById('image');
+const preview=document.getElementById('preview');
+const statusText=document.getElementById('status');
+
+imageInput.addEventListener('change',()=>{
+ const file=imageInput.files[0];
+ if(!file)return;
+ preview.src=URL.createObjectURL(file);
+ preview.style.display='block';
+ statusText.textContent='Gambar berjaya dimuat naik.';
+});
+
+document.getElementById('generate').addEventListener('click',()=>{
+ if(!imageInput.files.length){
+  alert('Sila upload gambar reference dahulu.');
+  return;
+ }
+ if(!document.getElementById('prompt').value.trim()){
+  alert('Sila masukkan prompt dahulu.');
+  return;
+ }
+ alert('Paparan berjaya diuji! Enjin AI akan disambungkan dalam langkah seterusnya.');
+});
+</script>
+</body>
+</html>
